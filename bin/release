@@ -1,0 +1,17 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require "fileutils"
+require "rubygems/package"
+
+version = ARGV.first&.delete_prefix("v")
+unless ARGV.size == 1 && version.match?(/\A\d+\.\d+\.\d+(?:[.-][a-zA-Z0-9]+)*\z/)
+  abort "Usage: bin/release <version> (for example, v0.1.0)"
+end
+
+Dir.chdir(File.expand_path("..", __dir__)) do
+  spec = Gem::Specification.load("jekyll-raw-links.gemspec")
+  spec.version = version
+  FileUtils.mkdir_p("pkg")
+  Gem::Package.build(spec, false, false, File.join("pkg", spec.file_name))
+end
