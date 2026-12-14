@@ -7,6 +7,8 @@ require "uri"
 
 module Jekyll
   module RawLinks
+    PATH_PARSER = URI::RFC2396_Parser.new
+
     def self.git(directory, *args)
       output, _, status = Open3.capture3("git", "-C", directory, *args)
       output.delete_suffix("\n") if status.success?
@@ -36,7 +38,7 @@ module Jekyll
       changed = false
       links.each do |link|
         target, suffix = link["href"].split(/(?=[?#])/, 2)
-        target = URI::DEFAULT_PARSER.unescape(target)
+        target = PATH_PARSER.unescape(target)
         next unless target.valid_encoding? && !target.include?("\0") && !target.end_with?("/")
 
         file = File.expand_path(target, base)

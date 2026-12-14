@@ -43,3 +43,7 @@ relative_links:
 Build with a custom GitHub Actions workflow for GitHub Pages so Jekyll can load the plugin. [GitHub Pages plugin support](https://docs.github.com/en/pages/setting-up-a-github-pages-site-with-jekyll/about-github-pages-and-jekyll#plugins)
 
 The URL uses the Git checkout's `HEAD` even in detached HEAD builds. On `pull_request`, GitHub Actions checks out a synthetic merge commit by default. To link to the submitted files at the PR head, check out `github.event.pull_request.head.sha` and set `RAW_LINK_REPOSITORY` to `github.event.pull_request.head.repo.full_name`. [GitHub Actions pull request events](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#pull_request)
+
+## Testing
+
+Run `bundle install` and `bundle exec rake test` from this repository. The tests build temporary Jekyll sites with local Git fixtures and check the generated links. GitHub Actions runs the suite on Ruby 2.7 with Jekyll 4.2 and on Ruby 3.4 with the latest compatible Jekyll.
