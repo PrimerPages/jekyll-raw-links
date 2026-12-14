@@ -13,7 +13,7 @@ class TestRawLinks < Minitest::Test
     @checkout = File.join(@root, "checkout")
     @source = File.join(@checkout, "site")
     @destination = File.join(@root, "output")
-    @repository_env = %w[RAW_LINK_REPOSITORY GITHUB_REPOSITORY].to_h { |key| [key, ENV.delete(key)] }
+    @original_env = %w[RAW_LINK_REPOSITORY GITHUB_REPOSITORY RAW_LINK_SOURCE].to_h { |key| [key, ENV.delete(key)] }
 
     FileUtils.mkdir_p(@source)
     write("_config.yml", <<~YAML)
@@ -28,7 +28,7 @@ class TestRawLinks < Minitest::Test
   end
 
   def teardown
-    @repository_env.each { |key, value| ENV[key] = value }
+    @original_env.each { |key, value| ENV[key] = value }
     FileUtils.remove_entry(@root)
   end
 
@@ -136,6 +136,30 @@ class TestRawLinks < Minitest::Test
     assert_equal raw_url(sha, "site/action.yml", "example/fork"), links["Action"]
   end
 
+  def test_builds_extracted_docs_with_relative_links_enabled
+    write("_config.yml", <<~YAML)
+      plugins: [jekyll-relative-links, jekyll-raw-links]
+      repository: example/project
+      relative_links:
+        enabled: true
+    YAML
+    write("index.md", "---\n---\n[License](./LICENSE.txt)\n[Source](./docs.md)\n[Docs](docs.md)\n")
+    write("docs.md", "---\npermalink: /guide/\n---\nDocumentation.\n")
+    write("LICENSE.txt")
+    sha = commit
+
+    ENV["RAW_LINK_SOURCE"] = @source
+    @source = File.join(@root, "extracted")
+    FileUtils.cp_r(ENV.fetch("RAW_LINK_SOURCE"), @source)
+    File.delete(File.join(@source, "LICENSE.txt"))
+
+    Dir.chdir(@source) { build }
+
+    assert_equal raw_url(sha, "site/LICENSE.txt"), links["License"]
+    assert_equal raw_url(sha, "site/docs.md"), links["Source"]
+    assert_equal "/guide/", links["Docs"]
+  end
+
   def test_leaves_links_alone_outside_a_git_checkout
     write("index.md", "---\n---\n[Action](./action.yml)\n")
     write("action.yml")
@@ -181,6 +205,8 @@ class TestRawLinks < Minitest::Test
 
   def build
     config = Jekyll.configuration("source" => @source, "destination" => @destination, "quiet" => true)
+    # Jekyll keeps generators registered after a site loads a plugin.
+    config["relative_links"] ||= { "enabled" => false }
     Jekyll::Site.new(config).process
   end
 

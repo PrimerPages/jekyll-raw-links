@@ -9,6 +9,14 @@ module Jekyll
   module RawLinks
     PATH_PARSER = URI::RFC2396_Parser.new
 
+    module RelativeLinksCompatibility
+      private
+
+      def replaceable_link?(path)
+        !path&.start_with?("./") && super
+      end
+    end
+
     def self.git(directory, *args)
       output, _, status = Open3.capture3("git", "-C", directory, *args)
       output.delete_suffix("\n") if status.success?
@@ -30,11 +38,12 @@ module Jekyll
       links = html.css('a[href^="./"]')
       return if links.empty?
 
-      root = git(source, "rev-parse", "--show-toplevel")
+      git_source = ENV["RAW_LINK_SOURCE"] || source
+      root = git(git_source, "rev-parse", "--show-toplevel")
       sha = git(root, "rev-parse", "--verify", "HEAD") if root
       return unless sha
 
-      base = File.dirname(File.expand_path(path.delete_prefix("#{source}/"), File.realpath(source)))
+      base = File.dirname(File.expand_path(path.delete_prefix("#{source}/"), File.realpath(git_source)))
       changed = false
       links.each do |link|
         target, suffix = link["href"].split(/(?=[?#])/, 2)
@@ -53,6 +62,12 @@ module Jekyll
       end
       page.content = html.to_html if changed
     end
+  end
+end
+
+Jekyll::Hooks.register :site, :post_read do
+  if defined?(JekyllRelativeLinks::Generator)
+    JekyllRelativeLinks::Generator.prepend(Jekyll::RawLinks::RelativeLinksCompatibility)
   end
 end
 
