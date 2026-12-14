@@ -296,15 +296,13 @@
 
 <p>Run <code class="language-plaintext highlighter-rouge">bundle install</code> and <code class="language-plaintext highlighter-rouge">bundle exec jekyll build</code>. The plugin reads the first configured repository from <code class="language-plaintext highlighter-rouge">RAW_LINK_REPOSITORY</code>, <code class="language-plaintext highlighter-rouge">GITHUB_REPOSITORY</code>, and <code class="language-plaintext highlighter-rouge">repository</code>, in that order.</p>
 
-<p>If your site loads <code class="language-plaintext highlighter-rouge">jekyll-relative-links</code>, disable its generator so it leaves <code class="language-plaintext highlighter-rouge">./</code> links available for conversion.</p>
-
-<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">relative_links</span><span class="pi">:</span>
-  <span class="na">enabled</span><span class="pi">:</span> <span class="kc">false</span>
-</code></pre></div></div>
+<p>When <code class="language-plaintext highlighter-rouge">jekyll-relative-links</code> is enabled, <code class="language-plaintext highlighter-rouge">./</code> links are reserved for this plugin. Links such as <code class="language-plaintext highlighter-rouge">docs.md</code> still use <code class="language-plaintext highlighter-rouge">jekyll-relative-links</code>.</p>
 
 <h2 id="github-pages-and-pull-requests">GitHub Pages and pull requests</h2>
 
 <p>Build with a custom GitHub Actions workflow for GitHub Pages so Jekyll can load the plugin. <a href="https://docs.github.com/en/pages/setting-up-a-github-pages-site-with-jekyll/about-github-pages-and-jekyll#plugins">GitHub Pages plugin support</a></p>
+
+<p>If the build copies docs out of the checkout before rendering, set <code class="language-plaintext highlighter-rouge">RAW_LINK_SOURCE</code> to the original site source directory in the checkout. Keep the same paths relative to the site source in the copied docs.</p>
 
 <p>The URL uses the Git checkout’s <code class="language-plaintext highlighter-rouge">HEAD</code> even in detached HEAD builds. On <code class="language-plaintext highlighter-rouge">pull_request</code>, GitHub Actions checks out a synthetic merge commit by default. To link to the submitted files at the PR head, check out <code class="language-plaintext highlighter-rouge">github.event.pull_request.head.sha</code> and set <code class="language-plaintext highlighter-rouge">RAW_LINK_REPOSITORY</code> to <code class="language-plaintext highlighter-rouge">github.event.pull_request.head.repo.full_name</code>. <a href="https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#pull_request">GitHub Actions pull request events</a></p>
 
