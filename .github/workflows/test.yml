@@ -2,6 +2,8 @@ name: Test
 
 on:
   push:
+    branches:
+      - main
   pull_request:
   workflow_dispatch:
 
@@ -32,3 +34,16 @@ jobs:
           bundler-cache: true
       - run: bundle exec rake test
       - run: gem build jekyll-raw-links.gemspec
+
+  test-complete:
+    name: Test Complete
+    needs: test
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check the test matrix result
+        env:
+          TEST_RESULT: ${{ needs.test.result }}
+        run: |
+          echo "Test matrix result: $TEST_RESULT"
+          test "$TEST_RESULT" = success
