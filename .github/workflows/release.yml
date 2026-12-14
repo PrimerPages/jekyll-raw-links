@@ -68,5 +68,7 @@ jobs:
           name: built-gem
           path: pkg
       - uses: rubygems/configure-rubygems-credentials@v2.2.0
+        with:
+          owner: ${{ vars.RUBYGEMS_OWNER_ID }}
       - name: Publish gem
         run: gem push pkg/*.gem
