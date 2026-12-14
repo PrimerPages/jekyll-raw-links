@@ -1,0 +1,19 @@
+# This file is generated from athackst/ci/copier/template/.github/workflows/pr_labeler.yml.jinja.
+# Do not edit directly; update the template instead.
+
+name: PR Labeler
+
+on:
+  pull_request:
+
+jobs:
+  pr-label:
+    # Fork pull_request runs have a read-only token and no CI_BOT_TOKEN.
+    if: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+    permissions:
+      contents: read
+      pull-requests: write
+    cache-mode: read
+    uses: athackst/ci/.github/workflows/labeler.yml@main
+    secrets:
+      token: ${{ secrets.CI_BOT_TOKEN }}
