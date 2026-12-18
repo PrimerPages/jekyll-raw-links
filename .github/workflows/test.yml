@@ -39,11 +39,10 @@ jobs:
     name: Test Complete
     needs: test
     if: ${{ always() }}
+    permissions: {}
     runs-on: ubuntu-24.04
     steps:
       - name: Check the test matrix result
-        env:
-          TEST_RESULT: ${{ needs.test.result }}
-        run: |
-          echo "Test matrix result: $TEST_RESULT"
-          test "$TEST_RESULT" = success
+        uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35 # v1.3.0
+        with:
+          jobs: ${{ toJSON(needs) }}
